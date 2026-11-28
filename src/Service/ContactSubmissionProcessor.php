@@ -20,9 +20,9 @@ use Nowo\ContactFormBundle\Repository\ContactFormFieldRepository;
 use Nowo\ContactFormBundle\Repository\ContactFormRepository;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Throwable;
 
 use function array_key_exists;

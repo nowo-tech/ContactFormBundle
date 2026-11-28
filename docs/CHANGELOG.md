@@ -67,6 +67,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Symfony 8.2: `ContactSubmissionProcessor` type-hints `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` (the `Symfony\Component\...` alias is deprecated in 8.2; the component interface extends the contract, so every caller keeps working).
+- PHP 8.6 and Symfony 8.2 support in CI (both stable, no allowed failures): `composer.json` allows PHP below 8.7 (was below 8.6) and `.github/workflows/forward-compat.yml` runs PHP 8.6 / Symfony 8.1 and PHP 8.5 / Symfony 8.2 cells.
+
 ## [2.0.2] - 2026-11-22
 
 ### Fixed
