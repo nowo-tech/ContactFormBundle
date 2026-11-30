@@ -12,18 +12,18 @@
         "nowo-tech/phone-input-bundle": "^1.1",
         "nowo-tech/ui-kit-bundle": "^2.60",
         "php": ">=8.4",
-        "symfony/asset": "^8.0",
-        "symfony/console": "^8.0",
-        "symfony/dotenv": "^8.0",
+        "symfony/asset": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dotenv": "^8.2",
         "symfony/flex": "^2.0",
-        "symfony/form": "^8.0",
-        "symfony/framework-bundle": "^8.0",
-        "symfony/runtime": "^8.0",
-        "symfony/security-csrf": "^8.0",
-        "symfony/translation": "8.1.*",
-        "symfony/twig-bundle": "^8.0",
-        "symfony/validator": "^8.0",
-        "symfony/yaml": "^8.0",
+        "symfony/form": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/runtime": "^8.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "8.2.*",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/validator": "^8.2",
+        "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.12",
         "twig/string-extra": "^3.12"
     },
@@ -58,7 +58,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     },
     "repositories": [
@@ -70,8 +70,8 @@
     "require-dev": {
         "nowo-tech/hot-reload-bundle": "^1.4",
         "nowo-tech/twig-inspector-bundle": "^1.0",
-        "symfony/debug-bundle": "^8.0",
-        "symfony/var-dumper": "^8.0",
-        "symfony/web-profiler-bundle": "^8.0"
+        "symfony/debug-bundle": "^8.2",
+        "symfony/var-dumper": "^8.2",
+        "symfony/web-profiler-bundle": "^8.2"
     }
 }
