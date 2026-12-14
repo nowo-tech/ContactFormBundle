@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[2.0.3] - 2026-12-13](#203---2026-12-13)
 - [[2.0.2] - 2026-11-22](#202---2026-11-22)
 - [[2.0.1] - 2026-11-21](#201---2026-11-21)
 - [[2.0.0] - 2026-11-21](#200---2026-11-21)
@@ -67,9 +68,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-13
+
 ### Changed
 
 - Dependency updates (2026-12) and the code/test fixes the new tool versions require; no runtime change.
+- Dev tooling: phpstan 2.4, phpstan-phpunit/symfony, extension-installer, rector 2.9.x.
 - Symfony 8.2: `ContactSubmissionProcessor` type-hints `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` (the `Symfony\Component\...` alias is deprecated in 8.2; the component interface extends the contract, so every caller keeps working).
 - PHP 8.6 and Symfony 8.2 support in CI (both stable, no allowed failures): `composer.json` allows PHP below 8.7 (was below 8.6) and `.github/workflows/forward-compat.yml` runs PHP 8.6 / Symfony 8.1 and PHP 8.5 / Symfony 8.2 cells.
 - Demo: Symfony 8.2.
@@ -814,6 +818,7 @@ Allows nowo-tech/ui-kit-bundle 2.x (^1.4 || ^2.2) so hosts can move to UiKit 2.2
 
 - **Worker safety (Igor):** justified `// @igor-ignore` annotations and/or `ResetInterface` / request-scoped fixes so `make igor` passes on package `src/`.
 
+[2.0.3]: https://github.com/nowo-tech/ContactFormBundle/releases/tag/v2.0.3
 [2.0.2]: https://github.com/nowo-tech/ContactFormBundle/releases/tag/v2.0.2
 [2.0.1]: https://github.com/nowo-tech/ContactFormBundle/releases/tag/v2.0.1
 [2.0.0]: https://github.com/nowo-tech/ContactFormBundle/releases/tag/v2.0.0
