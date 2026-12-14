@@ -2,6 +2,8 @@ nowo_contact_form:
   public:
     submit: Enviar
     consent_default_label: Acepto el tratamiento de mis datos personales.
+    privacy_link_text: 'política de privacidad'
+    terms_link_text: 'términos de uso'
     consent_required: Debes marcar el checkbox de consentimiento para enviar el formulario.
     field_required: 'El campo "%field%" es obligatorio.'
     phone_prefix: Prefijo del país
@@ -74,6 +76,10 @@ nowo_contact_form:
           consent_label_help: 'Visible cuando "Requerir checkbox de consentimiento RGPD" está activo. Admite HTML básico: <strong>, <em>, <a href="">, etc. Los enlaces se sanitizan automáticamente.'
           privacy_policy_text: Texto del enlace a política de privacidad
           privacy_policy_text_help: Texto opcional del enlace mostrado junto al checkbox cuando hay URL de política de privacidad.
+          privacy_policy_url: 'URL de política de privacidad (este idioma)'
+          privacy_policy_url_help: 'Opcional. Enlace de este idioma; tiene prioridad sobre la URL del formulario. Una ruta de privacidad configurada por el sitio (consent.privacy_route) tiene prioridad sobre ambas. Solo http(s).'
+          terms_url: 'URL de términos de uso (este idioma)'
+          terms_url_help: 'Opcional. Enlace a los términos de uso de este idioma, usado en la frase de consentimiento del sitio (consent.label_key) salvo que el sitio configure una ruta de términos. Solo http(s).'
     field:
       index_title: Campos
       new_title: Nuevo campo

@@ -8,6 +8,9 @@ use Doctrine\ORM\Events;
 use Nowo\ContactFormBundle\Client\ClientReferenceResolverInterface;
 use Nowo\ContactFormBundle\Client\ObjectClientReferenceResolver;
 use Nowo\ContactFormBundle\Collation\ContactFormExactKeyColumns;
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
+use Nowo\ContactFormBundle\Consent\ContactFormConsentRoutesCacheWarmer;
+use Nowo\ContactFormBundle\Consent\ContactFormLegalLinkResolver;
 use Nowo\ContactFormBundle\Controller\ContactFormPublicController;
 use Nowo\ContactFormBundle\DependencyInjection\Compiler\ContactFormCommitTrackingPass;
 use Nowo\ContactFormBundle\DependencyInjection\Compiler\ContactFormFileUploaderPass;
@@ -47,7 +50,9 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Mailer\MailerInterface;
 
+use function array_filter;
 use function array_key_exists;
+use function array_values;
 use function is_array;
 use function is_string;
 use function str_starts_with;
@@ -261,6 +266,47 @@ final class NowoContactFormExtension extends Extension implements PrependExtensi
         $this->registerFileUploadHandler($container, $config);
         $this->registerSubmissionRateLimiter($container, $config);
         $this->registerTablePrefixListener($container, $config);
+        $this->registerConsent($container, $config['consent']);
+    }
+
+    /**
+     * 2.1 (CF-LEGAL): legal links and consent sentence per request locale. The defaults (every option null, locale
+     * parameter `_locale`, domain `messages`) keep the 2.0 output. The `cache:warmup` route check (tagged by
+     * autoconfiguration) is kept only when a route is configured.
+     *
+     * @param array{privacy_route: string|null, terms_route: string|null, route_locale_parameter: string|null, label_key: string|null, label_domain: string} $consent
+     */
+    private function registerConsent(ContainerBuilder $container, array $consent): void
+    {
+        $container->setParameter('nowo_contact_form.consent', $consent);
+
+        $container->getDefinition(ContactFormLegalLinkResolver::class)
+            ->setAutowired(false)
+            ->setArguments([
+                '$urlGenerator'         => new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                '$privacyRoute'         => $consent['privacy_route'],
+                '$termsRoute'           => $consent['terms_route'],
+                '$routeLocaleParameter' => $consent['route_locale_parameter'],
+            ]);
+
+        $container->getDefinition(ContactFormConsentLabelRenderer::class)
+            ->setArgument('$labelKey', $consent['label_key'])
+            ->setArgument('$labelDomain', $consent['label_domain']);
+
+        $routes = array_values(array_filter([$consent['privacy_route'], $consent['terms_route']], is_string(...)));
+        if ($routes === []) {
+            $container->removeDefinition(ContactFormConsentRoutesCacheWarmer::class);
+
+            return;
+        }
+
+        $container->getDefinition(ContactFormConsentRoutesCacheWarmer::class)
+            ->setAutowired(false)
+            ->setArguments([
+                '$router'               => new Reference('router'),
+                '$routes'               => $routes,
+                '$routeLocaleParameter' => $consent['route_locale_parameter'],
+            ]);
     }
 
     /**

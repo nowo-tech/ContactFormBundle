@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Nowo\ContactFormBundle\Tests\Integration\Contract;
 
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
+use Nowo\ContactFormBundle\Consent\ContactFormLegalLinkResolver;
 use Nowo\ContactFormBundle\Twig\ContactFormAdminTwigExtension;
+use Nowo\ContactFormBundle\Twig\ContactFormConsentTwigExtension;
 use Nowo\FormKitBundle\Twig\LocaleTabsTwigExtension;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Symfony\Component\Translation\IdentityTranslator;
 use Twig\Environment;
 
 use function dirname;
 
 /**
  * Twig environment of the UiKit page contract test for the bundle: bundle and FormKit views and catalogues, the bundle
- * Twig extension (enabled locales en / es), strict missing-translation rule.
+ * Twig extensions (enabled locales en / es; consent links with the 2.0 defaults), strict missing-translation rule.
  *
  * @phpstan-require-extends \Nowo\UiKitBundle\Test\PageContractTestCase
  */
@@ -53,5 +57,10 @@ trait ContactFormContractEnvironment
             'kernel.default_locale'  => 'en',
         ])));
         $twig->addExtension(new LocaleTabsTwigExtension());
+        // 2.1: the public partial's separate privacy link (defaults: the form-level URL, as in 2.0).
+        $twig->addExtension(new ContactFormConsentTwigExtension(
+            new ContactFormLegalLinkResolver(),
+            new ContactFormConsentLabelRenderer(new IdentityTranslator(), new ContactFormLegalLinkResolver()),
+        ));
     }
 }

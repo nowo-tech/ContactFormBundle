@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Nowo\ContactFormBundle\Tests\Unit\Service;
 
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
+use Nowo\ContactFormBundle\Consent\ContactFormLegalLinkResolver;
 use Nowo\ContactFormBundle\Entity\ContactForm;
 use Nowo\ContactFormBundle\Entity\ContactFormField;
 use Nowo\ContactFormBundle\Entity\ContactFormFieldTranslation;
@@ -25,6 +27,8 @@ use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\Translator;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -84,6 +88,7 @@ final class DynamicContactFormBuilderTest extends TestCase
         ContactFormFieldRepository $fieldRepository,
         ?string $fileMaxSize = DynamicContactFormBuilder::DEFAULT_FILE_MAX_SIZE,
         array $fileMimeTypes = DynamicContactFormBuilder::DEFAULT_FILE_MIME_TYPES,
+        ?ContactFormConsentLabelRenderer $consentLabelRenderer = null,
     ): DynamicContactFormBuilder {
         return new DynamicContactFormBuilder(
             $this->formFactory,
@@ -96,6 +101,7 @@ final class DynamicContactFormBuilderTest extends TestCase
             FormKitTestSupport::merger(),
             $fileMaxSize,
             $fileMimeTypes,
+            consentLabelRenderer: $consentLabelRenderer,
         );
     }
 
@@ -160,6 +166,35 @@ final class DynamicContactFormBuilderTest extends TestCase
         self::assertStringContainsString('<strong>privacy policy</strong>', $label);
         self::assertStringContainsString('href="https://example.com/privacy"', $label);
         self::assertStringContainsString('rel="noopener noreferrer"', $label);
+    }
+
+    /**
+     * 2.1: consent.label_key replaces the operator label with the kit sentence; a renderer without a key keeps 2.0.
+     */
+    public function testConsentLabelKeyReplacesTheOperatorLabel(): void
+    {
+        $contactForm = (new ContactForm())
+            ->setRequireConsent(true)
+            ->setPrivacyPolicyUrl('https://example.com/privacy')
+            ->addTranslation((new ContactFormTranslation())->setLocale('en')->setConsentLabel('Operator <em>label</em>'));
+
+        $fieldRepository = $this->createMock(ContactFormFieldRepository::class);
+        $fieldRepository->method('findByFormOrdered')->willReturn([]);
+
+        $translator = new Translator('en');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['site.consent' => '<b>Read</b> the %privacy_url%.'], 'en');
+        $translator->addResource('array', ['nowo_contact_form.public.privacy_link_text' => 'privacy policy'], 'en', 'NowoContactFormBundle');
+
+        $withKey = $this->createBuilder($fieldRepository, consentLabelRenderer: new ContactFormConsentLabelRenderer($translator, new ContactFormLegalLinkResolver(), 'site.consent'));
+        $config  = $withKey->createForm($contactForm, 'en')->get('gdpr_consent')->getConfig();
+
+        self::assertSame('&lt;b&gt;Read&lt;/b&gt; the <a href="https://example.com/privacy" target="_blank" rel="noopener">privacy policy</a>.', $config->getOption('label'));
+        self::assertTrue($config->getOption('label_html'));
+        self::assertFalse($config->getOption('translation_domain'));
+
+        $withoutKey = $this->createBuilder($fieldRepository, consentLabelRenderer: new ContactFormConsentLabelRenderer($translator, new ContactFormLegalLinkResolver()));
+        self::assertSame('Operator <em>label</em>', $withoutKey->createForm($contactForm, 'en')->get('gdpr_consent')->getConfig()->getOption('label'));
     }
 
     public function testCreateFormWithoutConsentOmitsCheckbox(): void

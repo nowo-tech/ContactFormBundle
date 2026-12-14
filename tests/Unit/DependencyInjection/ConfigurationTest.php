@@ -59,6 +59,62 @@ final class ConfigurationTest extends TestCase
         self::assertSame([], $config['file_upload']['mime_types']);
     }
 
+    /**
+     * 2.1 (CF-LEGAL): every consent option is opt-in; the defaults keep the 2.0 output.
+     */
+    public function testConsentDefaultsAndCustomValues(): void
+    {
+        $config = (new Processor())->processConfiguration(new Configuration(), []);
+        self::assertSame([
+            'privacy_route'          => null,
+            'terms_route'            => null,
+            'route_locale_parameter' => '_locale',
+            'label_key'              => null,
+            'label_domain'           => 'messages',
+        ], $config['consent']);
+
+        $config = (new Processor())->processConfiguration(new Configuration(), [[
+            'consent' => [
+                'privacy_route'          => 'legal_privacy',
+                'terms_route'            => 'app.legal-terms',
+                'route_locale_parameter' => null,
+                'label_key'              => 'site.contact.consent_label',
+                'label_domain'           => 'site+intl-icu',
+            ],
+        ]]);
+        self::assertSame('legal_privacy', $config['consent']['privacy_route']);
+        self::assertSame('app.legal-terms', $config['consent']['terms_route']);
+        self::assertNull($config['consent']['route_locale_parameter']);
+        self::assertSame('site.contact.consent_label', $config['consent']['label_key']);
+        self::assertSame('site+intl-icu', $config['consent']['label_domain']);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidConsent(): iterable
+    {
+        yield 'privacy route with spaces' => [['privacy_route' => 'legal privacy'], 'consent.privacy_route must be a route name'];
+        yield 'terms route as array' => [['terms_route' => ['x']], 'terms_route'];
+        yield 'terms route with markup' => [['terms_route' => '"><script>'], 'consent.terms_route must be a route name'];
+        yield 'locale parameter with braces' => [['route_locale_parameter' => '{_locale}'], 'consent.route_locale_parameter must be a route parameter name'];
+        yield 'blank label key' => [['label_key' => '  '], 'consent.label_key must be a non-empty translation key'];
+        yield 'label key as number' => [['label_key' => 12], 'consent.label_key must be a non-empty translation key'];
+        yield 'label domain with slash' => [['label_domain' => '../messages'], 'consent.label_domain must be a translation domain name'];
+    }
+
+    /**
+     * @param array<string, mixed> $consent
+     */
+    #[DataProvider('invalidConsent')]
+    public function testInvalidConsentOptionsFailTheBuild(array $consent, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage($message);
+
+        (new Processor())->processConfiguration(new Configuration(), [['consent' => $consent]]);
+    }
+
     public function testInvalidFileUploadMaxSizeIsRejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);

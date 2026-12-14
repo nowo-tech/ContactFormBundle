@@ -1,0 +1,3 @@
+site:
+  contact:
+    consent_label: 'Acepto el tratamiento de mis datos. He leído la %privacy_url% y los %terms_url%.'

@@ -39,6 +39,11 @@ Extension alias: `nowo_contact_form`.
 | `public_submission_rate_limit.limiter` | `null` | Optional `symfony/rate-limiter` factory service id (atomic counting; its own limit / interval apply) |
 | `public_field_max_length.text` | `255` | Max characters of text / email / URL values |
 | `public_field_max_length.textarea` | `10000` | Max characters of textarea values |
+| `consent.privacy_route` | `null` | **2.1.** Route name of the privacy policy page, generated for the request locale; wins over the translation and form URLs. Null = the per-locale `ContactFormTranslation::privacyPolicyUrl`, else the form-level URL. See [Consent legal links](#consent-legal-links-per-locale) |
+| `consent.terms_route` | `null` | **2.1.** Route name of the terms of use page, generated for the request locale; wins over `ContactFormTranslation::termsUrl`. Null = the translation URL, else no terms link |
+| `consent.route_locale_parameter` | `_locale` | **2.1.** Route parameter that receives the request locale. Null = the routes take no locale parameter |
+| `consent.label_key` | `null` | **2.1.** Translation key of one consent sentence with `%privacy_url%` and `%terms_url%` placeholders. The text is escaped, then each placeholder becomes a kit-built link. Replaces the translation's consent label and the separate privacy link. Null = the 2.0 label plus the separate link |
+| `consent.label_domain` | `messages` | **2.1.** Translation domain of `consent.label_key` |
 | `doctrine.table_prefix` | `""` | Prefix prepended to entity table names (`nowo_contact_form`, …). Empty = no prefix |
 | `doctrine.entity_manager` | `null` | **1.7.** Doctrine entity manager the bundle entities are mapped on, e.g. a dedicated `contact_form` manager. Mapped on that manager only (also when the default one has `auto_mapping: true` or a default metadata driver: DoctrineBundle 3.4 `auto_discover_entities`, fixed in Unreleased); every read, write, flush and recovery reset of the bundle uses it. Unknown manager = build error. Null (or the default manager's name) = the bundle's private entity manager on the default manager (2.0) |
 | `doctrine.private_entity_manager` | `null` | **Deprecated since 2.0, removed in 3.0.** The private entity manager (created on the connection, mapping and event manager of the default manager: same tables, a bundle write never flushes your pending changes, dropped at every request / message / command boundary, replaced when closed) is the only mode unless `doctrine.entity_manager` names a dedicated manager. `true`: accepted, no effect (a deprecation notice; with a dedicated `doctrine.entity_manager` it keeps the 1.13 behaviour, the private manager on it). `false`: container build error (the 1.x host mode was removed). See [UPGRADING](UPGRADING.md#to-200) |
@@ -60,6 +65,7 @@ Extension alias: `nowo_contact_form`.
 - [FormKit profile (`contact_form`)](#formkit-profile-contact_form)
 - [Notifications without symfony/mailer](#notifications-without-symfonymailer)
 - [Supported locales](#supported-locales)
+- [Consent legal links per locale](#consent-legal-links-per-locale)
 
 ## Doctrine table prefix
 
@@ -279,4 +285,78 @@ Per-form override: set `notification_email` on the contact form in admin (falls 
 ## Supported locales
 
 The bundle ships the `NowoContactFormBundle` translation domain in **English (`en`), Spanish (`es`), French (`fr`), German (`de`), Italian (`it`), Portuguese (`pt`) and Dutch (`nl`)** (`src/Resources/translations/NowoContactFormBundle.<locale>.yaml`, identical key sets checked by `make validate-translations`). Public forms use the `{_locale}` route segment; the translation tabs list `framework.enabled_locales` (`en` when none), and the interface language of the admin follows the session locale set by `nowo_contact_form_admin_switch_locale` (link it from your layout's locale switcher, see [Templates](TEMPLATES.md#admin-interface-language)). Override any message from the application's `translations/NowoContactFormBundle.<locale>.yaml`.
+
+## Consent legal links per locale
+
+**2.1 (CF-LEGAL).** Every option is opt-in: with none set and no translation URL stored, the public consent renders
+byte-for-byte what 2.0 rendered (one privacy link under the checkbox, from the form-level URL).
+
+```yaml
+# config/packages/nowo_contact_form.yaml
+nowo_contact_form:
+    consent:
+        privacy_route: legal_privacy          # e.g. /{_locale}/privacy
+        terms_route: legal_terms              # e.g. /{_locale}/terms
+        route_locale_parameter: _locale       # default; null for routes without a locale
+        label_key: site.contact.consent_label # in label_domain (default messages)
+```
+
+```yaml
+# translations/messages.es.yaml
+site:
+    contact:
+        consent_label: 'Acepto el tratamiento de mis datos. He leído la %privacy_url% y los %terms_url%.'
+```
+
+### Precedence
+
+The first source that gives a URL wins:
+
+| Link | 1st | 2nd | 3rd |
+| --- | --- | --- | --- |
+| Privacy policy | `consent.privacy_route` | `ContactFormTranslation::privacyPolicyUrl` | `ContactForm::privacyPolicyUrl` |
+| Terms of use | `consent.terms_route` | `ContactFormTranslation::termsUrl` | none |
+
+Why the route comes first: when the host owns its legal pages as routes, those pages are the legal source for the whole
+site, and a URL stored on one form by an operator must not override them or go stale against them. The translation URL
+is the per-locale operator choice and comes before the single form-level URL, which stays the fallback (unchanged since
+1.6). The translation used is the one of the request locale, or the fallback translation (`en`, then the first one), as
+for the rest of the page; the route URL always uses the request locale.
+
+### Rules
+
+- **Locale.** The kit passes the request locale as `route_locale_parameter` (default `_locale`) and no other parameter.
+- **Unknown route, or a route that needs other parameters**: a configuration error.
+  `ContactFormConsentConfigurationException` is thrown when the consent is rendered (the page answers 500), and
+  `cache:warmup` (an optional cache warmer, part of every `cache:clear` / deploy warmup) fails first. The container build
+  only checks the option formats (a route name, a parameter name), because routes are loaded after it.
+- **A route without the locale parameter in its path or host** fails `cache:warmup` (set `route_locale_parameter: null`
+  for such routes). Without the warmup, the router adds the locale as a query string (`/privacy?_locale=es`).
+- **A locale the route's requirements refuse** (for example `_locale: es|en` and a `/fr/contact/...` request): no link
+  from the route for that locale, so the translation URL, then the form URL, apply. A router with
+  `strict_requirements: false` answers an empty URL and is treated the same way; with `strict_requirements: null` (the
+  usual production setting) the router skips the requirement check and the generated URL is used.
+- **URL check.** A generated URL must be `http://` / `https://` without whitespace, control characters, quotes, angle
+  brackets or backslashes, or a same-origin path (one leading `/`, no `//`, no `..` segment). Anything else (for example
+  `javascript:`) is never linked: `ContactFormConsentConfigurationException`. Stored URLs (translation and form) are
+  validated as http(s) when saved in the admin; a stored value without an http(s) scheme counts as unset.
+
+### The consent sentence (`label_key`)
+
+- The translation of `label_key` is **escaped as text**: any markup in it (or in the host's translation files) is shown,
+  never parsed. Do not put `<a href="%privacy_url%">` in it: write the placeholders where the links go.
+- Each placeholder is then replaced, in one pass, by a kit-built link
+  `<a href="…" target="_blank" rel="noopener">…</a>` (the same `target` and `rel` as the 2.0 separate link). The URL is
+  attribute-escaped and the link text escaped. A placeholder without a URL becomes its link text, without a link.
+- Link texts: privacy = the translation's `privacyPolicyText` when that translation is the request locale's, else
+  `nowo_contact_form.public.privacy_link_text`; terms = `nowo_contact_form.public.terms_link_text` (domain
+  `NowoContactFormBundle`, 7 locales; override them in `translations/NowoContactFormBundle.<locale>.yaml`).
+- With `label_key` set, the sentence replaces the operator's per-translation consent label
+  (`ContactFormTranslation::consentLabel`) and the separate privacy link under the checkbox is not rendered.
+
+### Runtime settings (REQ-RUNTIME-004)
+
+The five `consent.*` options are **env-only** (compile time): they name routes, a route parameter, a translation key and
+a domain, i.e. they wire the page, and a stored value must not be able to point the consent at another page. The
+per-locale URLs are operator data (`ContactFormTranslation`), edited in the admin. They are not settings.
 

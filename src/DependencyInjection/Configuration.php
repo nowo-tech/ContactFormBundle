@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Nowo\ContactFormBundle\DependencyInjection;
 
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
+use Nowo\ContactFormBundle\Consent\ContactFormLegalLinkResolver;
 use Nowo\ContactFormBundle\Service\DynamicContactFormBuilder;
 use Nowo\ContactFormBundle\Ui\ContactFormPages;
 use Nowo\TransactionDoctrine\Symfony\Conflict\ConflictResponsePolicy;
@@ -260,6 +262,52 @@ final class Configuration implements ConfigurationInterface
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('consent')
+                    ->addDefaultsIfNotSet()
+                    ->info('2.1 (CF-LEGAL): legal links of the public GDPR consent per request locale. Every option is opt-in; the defaults keep the 2.0 output.')
+                    ->children()
+                        ->scalarNode('privacy_route')
+                            ->defaultNull()
+                            ->info('Route name of the privacy policy page, generated for the request locale. Wins over the translation and form URLs. Null (default) = ContactFormTranslation::privacyPolicyUrl, else ContactForm::privacyPolicyUrl.')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $v): bool => $v !== null && !self::isRouteName($v))
+                                ->thenInvalid('nowo_contact_form.consent.privacy_route must be a route name (letters, digits, "_", ".", "-") or null, got %s.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('terms_route')
+                            ->defaultNull()
+                            ->info('Route name of the terms of use page, generated for the request locale. Wins over ContactFormTranslation::termsUrl. Null (default) = the translation URL, else no terms link.')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $v): bool => $v !== null && !self::isRouteName($v))
+                                ->thenInvalid('nowo_contact_form.consent.terms_route must be a route name (letters, digits, "_", ".", "-") or null, got %s.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('route_locale_parameter')
+                            ->defaultValue(ContactFormLegalLinkResolver::DEFAULT_ROUTE_LOCALE_PARAMETER)
+                            ->info('Route parameter that receives the request locale (default _locale). Null = the routes take no locale parameter.')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $v): bool => $v !== null && (!is_string($v) || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $v) !== 1))
+                                ->thenInvalid('nowo_contact_form.consent.route_locale_parameter must be a route parameter name or null, got %s.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('label_key')
+                            ->defaultNull()
+                            ->info('Translation key of one consent sentence with %privacy_url% and %terms_url% placeholders, rendered as HTML: the text is escaped, then each placeholder becomes a kit-built link. Replaces ContactFormTranslation::consentLabel and the separate privacy link. Null (default) = the 2.0 label plus the separate link.')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $v): bool => $v !== null && (!is_string($v) || trim($v) === ''))
+                                ->thenInvalid('nowo_contact_form.consent.label_key must be a non-empty translation key or null.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('label_domain')
+                            ->defaultValue(ContactFormConsentLabelRenderer::DEFAULT_LABEL_DOMAIN)
+                            ->info('Translation domain of consent.label_key (default messages).')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $v): bool => !is_string($v) || preg_match('/^[A-Za-z0-9_.+-]+$/', $v) !== 1)
+                                ->thenInvalid('nowo_contact_form.consent.label_domain must be a translation domain name, got %s.')
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('public_submission_rate_limit')
                     ->addDefaultsIfNotSet()
                     ->info('Rate limit for public form submissions (every POST, valid or not) per IP and form slug.')
@@ -356,6 +404,14 @@ final class Configuration implements ConfigurationInterface
         }
 
         return $message . ' See UPGRADING.md "To 2.0.0".';
+    }
+
+    /**
+     * A Symfony route name as the kit accepts it for consent.*_route (2.1).
+     */
+    private static function isRouteName(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^[A-Za-z0-9_.\-]+$/', $value) === 1;
     }
 
     /**
