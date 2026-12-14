@@ -5,6 +5,7 @@ This document describes how to upgrade between versions of Contact Form Bundle.
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.1.0](#to-210)
 - [To 2.0.3](#to-203)
 - [To 2.0.2](#to-202)
 - [To 2.0.1](#to-201)
@@ -87,6 +88,58 @@ This document describes how to upgrade between versions of Contact Form Bundle.
   - [Optional integrations](#optional-integrations)
 
 ## Unreleased
+
+## To 2.1.0
+
+From **2.0.3**:
+
+```bash
+composer update nowo-tech/contact-form-bundle
+```
+
+**Schema change: add two nullable columns before you deploy** (the bundle ships no migrations; the mapped
+`ContactFormTranslation` selects them, so every page that reads a form fails until they exist). Generate the migration
+(`php bin/console doctrine:migrations:diff`, with `--em=<name>` when you use `doctrine.entity_manager`) or run
+`doctrine:schema:update --force` where you use that. On MySQL 8.4, MariaDB 11.4, PostgreSQL 16 and SQLite it is (table
+prefix included if you set one):
+
+```sql
+ALTER TABLE nowo_contact_form_translation ADD privacy_policy_url VARCHAR(500) DEFAULT NULL;
+ALTER TABLE nowo_contact_form_translation ADD terms_url VARCHAR(500) DEFAULT NULL;
+```
+
+Do not fill them: null keeps the 2.0 behaviour (the form-level privacy URL). The migration is safe to run before the new
+code is deployed (the old code ignores the columns), so run it first on a rolling deploy. A host that maps the entities
+itself with the shipped XML (`doctrine-xml/`) gets the same fields there. The demo carries it as
+`demo/symfony8/migrations/Version20261214000000.php`.
+
+Nothing else changes until you opt in: without the new `consent.*` options and with the new columns empty, the public
+consent renders byte-for-byte what 2.0.3 rendered.
+
+What is new (all opt-in, see [CONFIGURATION](CONFIGURATION.md#consent-legal-links-per-locale)):
+
+- `consent.privacy_route` / `consent.terms_route` / `consent.route_locale_parameter`: legal links generated for the
+  request locale. Precedence: route > translation URL > form URL (privacy); route > translation URL (terms).
+- `ContactFormTranslation::getPrivacyPolicyUrl()` / `getTermsUrl()` (http(s) only), edited in the admin translation
+  tabs.
+- `consent.label_key` / `consent.label_domain`: one consent sentence with `%privacy_url%` and `%terms_url%`.
+
+**Moving a host partial to `label_key`.** A host that rendered its own consent with
+`'…'|trans({'%privacy_url%': path(…)})` and `label_html: true`, and `<a href="%privacy_url%">…</a>` in the translation,
+must rewrite the translation: the kit escapes the sentence and replaces each placeholder by a whole link. Write
+`'… He leído la %privacy_url% y los %terms_url%.'`; the link texts come from `privacyPolicyText` (same locale) or
+`nowo_contact_form.public.privacy_link_text` / `terms_link_text`, which you can override in
+`translations/NowoContactFormBundle.<locale>.yaml`. Then delete the partial and include
+`@NowoContactFormBundle/public/_form_fields.html.twig`.
+
+**Custom templates** that copy `public/_form_fields.html.twig` keep working (they read `contactForm.privacyPolicyUrl`
+as before) but ignore the new sources: read `nowo_contact_form_privacy_link(contactForm, translation)` instead to get
+the route and translation URLs.
+
+**Services.** `DynamicContactFormBuilder` has a new last constructor argument, `?ContactFormConsentLabelRenderer
+$consentLabelRenderer = null` (autowired; null keeps the 2.0 label). New services: `ContactFormLegalLinkResolver`,
+`ContactFormConsentLabelRenderer`, `ContactFormConsentTwigExtension`, and `ContactFormConsentRoutesCacheWarmer` (only
+with a route configured). New exception: `ContactFormConsentConfigurationException` (a `LogicException`).
 
 ## To 2.0.3
 

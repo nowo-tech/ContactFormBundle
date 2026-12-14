@@ -7,6 +7,7 @@ namespace Nowo\ContactFormBundle\Entity;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Nowo\ContactFormBundle\Repository\ContactFormTranslationRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ContactFormTranslationRepository::class)]
 #[ORM\Table(name: 'nowo_contact_form_translation')]
@@ -39,6 +40,18 @@ class ContactFormTranslation
 
     #[ORM\Column(name: 'privacy_policy_text', type: Types::TEXT, nullable: true)]
     private ?string $privacyPolicyText = null;
+
+    /** 2.1: privacy policy URL of this locale (before the form-level URL, after consent.privacy_route); http(s) only. */
+    #[ORM\Column(name: 'privacy_policy_url', length: 500, nullable: true)]
+    #[Assert\Url(protocols: ['http', 'https'], requireTld: true)]
+    #[Assert\Length(max: 500)]
+    private ?string $privacyPolicyUrl = null;
+
+    /** 2.1: terms of use URL of this locale (after consent.terms_route); http(s) only. */
+    #[ORM\Column(name: 'terms_url', length: 500, nullable: true)]
+    #[Assert\Url(protocols: ['http', 'https'], requireTld: true)]
+    #[Assert\Length(max: 500)]
+    private ?string $termsUrl = null;
 
     #[ORM\ManyToOne(targetEntity: ContactForm::class, inversedBy: 'translations')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -123,6 +136,32 @@ class ContactFormTranslation
     {
         // @igor-ignore - Doctrine entity field; instance-scoped, not a shared service.
         $this->privacyPolicyText = $privacyPolicyText;
+
+        return $this;
+    }
+
+    public function getPrivacyPolicyUrl(): ?string
+    {
+        return $this->privacyPolicyUrl;
+    }
+
+    public function setPrivacyPolicyUrl(?string $privacyPolicyUrl): self
+    {
+        // @igor-ignore - Doctrine entity field; instance-scoped, not a shared service.
+        $this->privacyPolicyUrl = $privacyPolicyUrl;
+
+        return $this;
+    }
+
+    public function getTermsUrl(): ?string
+    {
+        return $this->termsUrl;
+    }
+
+    public function setTermsUrl(?string $termsUrl): self
+    {
+        // @igor-ignore - Doctrine entity field; instance-scoped, not a shared service.
+        $this->termsUrl = $termsUrl;
 
         return $this;
     }

@@ -2,6 +2,8 @@ nowo_contact_form:
   public:
     submit: Submit
     consent_default_label: I agree to the processing of my personal data.
+    privacy_link_text: 'privacy policy'
+    terms_link_text: 'terms of use'
     consent_required: You must accept the consent checkbox to submit the form.
     field_required: 'The field "%field%" is required.'
     phone_prefix: Country code
@@ -74,6 +76,10 @@ nowo_contact_form:
           consent_label_help: 'Shown when "Require GDPR consent checkbox" is enabled. Supports basic HTML: <strong>, <em>, <a href="">, etc. Links are sanitized automatically.'
           privacy_policy_text: Privacy policy link text
           privacy_policy_text_help: Optional link text displayed next to the consent checkbox when a privacy policy URL is configured.
+          privacy_policy_url: 'Privacy policy URL (this language)'
+          privacy_policy_url_help: 'Optional. Link of this language; wins over the form-level URL. A privacy route set by the site (consent.privacy_route) wins over both. http(s) only.'
+          terms_url: 'Terms of use URL (this language)'
+          terms_url_help: 'Optional. Terms of use link of this language, used by the consent sentence of the site (consent.label_key) unless the site sets a terms route. http(s) only.'
     field:
       index_title: Fields
       new_title: New field

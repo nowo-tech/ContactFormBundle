@@ -14,7 +14,9 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Url;
 
 /**
  * Embedded form type for contact form translations.
@@ -66,6 +68,21 @@ final class ContactFormTranslationType extends AbstractType
                 'label'    => $prefix . 'privacy_policy_text',
                 'help'     => $prefix . 'privacy_policy_text_help',
                 'required' => false,
+            ]);
+            // 2.1: per-locale legal links, rendered as links on the public page: http(s) only (no javascript: / data:).
+            $this->addUrlField('privacyPolicyUrl', [
+                'label'            => $prefix . 'privacy_policy_url',
+                'help'             => $prefix . 'privacy_policy_url_help',
+                'required'         => false,
+                'default_protocol' => 'https',
+                'constraints'      => [new Url(protocols: ['http', 'https'], requireTld: true), new Length(max: 500)],
+            ]);
+            $this->addUrlField('termsUrl', [
+                'label'            => $prefix . 'terms_url',
+                'help'             => $prefix . 'terms_url_help',
+                'required'         => false,
+                'default_protocol' => 'https',
+                'constraints'      => [new Url(protocols: ['http', 'https'], requireTld: true), new Length(max: 500)],
             ]);
         });
 

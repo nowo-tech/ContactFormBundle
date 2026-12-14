@@ -68,6 +68,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Consent legal links per locale (CF-LEGAL, requested by podologiapriego-web).** All opt-in; without the new options
+  and with the new columns empty, the public consent renders byte-for-byte what 2.0.3 rendered (checked by a test against
+  the 2.0.3 template).
+  - `nowo_contact_form.consent.privacy_route`, `terms_route`, `route_locale_parameter` (default `_locale`): the privacy
+    policy and terms of use links generated for the request locale. Precedence: route > `ContactFormTranslation` URL >
+    `ContactForm::privacyPolicyUrl` (privacy); route > translation URL (terms). An unknown route, or one needing other
+    parameters, throws `ContactFormConsentConfigurationException`; the new optional cache warmer
+    `ContactFormConsentRoutesCacheWarmer` fails `cache:warmup` first, also for a route without the locale parameter. A
+    locale the route's requirements refuse falls back to the stored URLs. A generated URL must be http(s) or a
+    same-origin path (a `javascript:` URL throws).
+  - `ContactFormTranslation::privacyPolicyUrl` and `termsUrl` (nullable, http(s) only, max 500): per-locale URLs, in the
+    admin translation tabs. **Schema change**: two nullable columns on `nowo_contact_form_translation` (UPGRADING "To
+    2.1.0"; demo migration `Version20261214000000`), also in the XML mapping.
+  - `consent.label_key` / `consent.label_domain` (default `messages`): one consent sentence with `%privacy_url%` and
+    `%terms_url%`. The translated text is escaped first; only kit-built `<a href target="_blank" rel="noopener">` links
+    (attribute-escaped URL, escaped text) replace the placeholders, in one pass. Replaces the per-translation consent
+    label and the separate privacy link.
+  - Twig function `nowo_contact_form_privacy_link(contactForm, translation, locale = null)`, used by
+    `public/_form_fields.html.twig` for the separate privacy link.
+  - Translations (7 locales): `nowo_contact_form.public.privacy_link_text`, `terms_link_text`, and the admin labels
+    and help of the two URL fields.
+
 ## [2.0.3] - 2026-12-13
 
 ### Changed

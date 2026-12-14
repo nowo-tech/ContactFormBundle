@@ -2,6 +2,8 @@ nowo_contact_form:
   public:
     submit: Invia
     consent_default_label: Accetto il trattamento dei miei dati personali.
+    privacy_link_text: 'informativa sulla privacy'
+    terms_link_text: 'termini d''uso'
     consent_required: Devi accettare la casella di consenso per inviare il modulo.
     field_required: 'Il campo "%field%" è obbligatorio.'
     phone_prefix: Prefisso internazionale
@@ -74,6 +76,10 @@ nowo_contact_form:
           consent_label_help: 'Mostrata quando "Richiedi casella di consenso GDPR" è attivo. Supporta HTML di base: <strong>, <em>, <a href="">, ecc. I link vengono sanitizzati automaticamente.'
           privacy_policy_text: Testo link informativa privacy
           privacy_policy_text_help: Testo opzionale del link mostrato accanto alla casella di consenso quando è configurato un URL dell'informativa privacy.
+          privacy_policy_url: 'URL informativa sulla privacy (questa lingua)'
+          privacy_policy_url_help: 'Facoltativo. Link di questa lingua; ha la precedenza sull''URL del modulo. Una route della privacy impostata dal sito (consent.privacy_route) ha la precedenza su entrambi. Solo http(s).'
+          terms_url: 'URL dei termini d''uso (questa lingua)'
+          terms_url_help: 'Facoltativo. Link ai termini d''uso di questa lingua, usato dalla frase di consenso del sito (consent.label_key) se il sito non imposta una route dei termini. Solo http(s).'
     field:
       index_title: Campi
       new_title: Nuovo campo

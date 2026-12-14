@@ -16,6 +16,8 @@
         <field name="successMessage" column="success_message" type="text" nullable="true"/>
         <field name="consentLabel" column="consent_label" type="text" nullable="true"/>
         <field name="privacyPolicyText" column="privacy_policy_text" type="text" nullable="true"/>
+        <field name="privacyPolicyUrl" column="privacy_policy_url" type="string" length="500" nullable="true"/>
+        <field name="termsUrl" column="terms_url" type="string" length="500" nullable="true"/>
         <many-to-one field="form" target-entity="Nowo\ContactFormBundle\Entity\ContactForm" inversed-by="translations">
             <join-column nullable="false" on-delete="CASCADE"/>
         </many-to-one>

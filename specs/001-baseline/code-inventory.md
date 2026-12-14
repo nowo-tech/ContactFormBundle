@@ -241,6 +241,16 @@
 | `Doctrine/ContactFormWrites.php` | Guards of the bundle's writes through its private entity manager (2.0, REQ-ARCH-001 rule 6; wave-1 lessons XS and W1-2). | FR-CONC-001 |
 | `Form/RowVersionField.php` | The hidden base token of an admin edit form (REQ-RUNTIME-003 rule 4): the row version of the page, unmapped. | FR-CONC-001 |
 
+## Consent legal links (2.1, CF-LEGAL)
+
+| Source file | Spec section | Requirement IDs |
+| --- | --- | --- |
+| `Consent/ContactFormLegalLinkResolver.php` | Privacy / terms URL per form, translation and request locale: route > translation > form; generated URLs http(s) or same-origin only | FR-CONSENT-001 |
+| `Consent/ContactFormConsentLabelRenderer.php` | `consent.label_key` sentence: escaped text, kit-built links in place of `%privacy_url%` / `%terms_url%` | FR-CONSENT-002 |
+| `Consent/ContactFormConsentRoutesCacheWarmer.php` | `cache:warmup` check of the consent routes (exist, take the locale parameter) | FR-CONSENT-001 |
+| `Twig/ContactFormConsentTwigExtension.php` | `nowo_contact_form_privacy_link()`: the separate privacy link of the public partial | FR-CONSENT-001 |
+| `Exception/ContactFormConsentConfigurationException.php` | A consent route cannot give a legal link (configuration error) | FR-CONSENT-001 |
+
 ## Coverage summary
 
 | Category | Files | Mapped |
@@ -265,6 +275,7 @@
 | Client references | 3 | 3 |
 | File upload ports | 4 | 4 |
 | Sources added 1.12–2.0 (sweep 2026-11-22) | 8 | 8 |
-| **Total production sources** | **137** | **137** |
+| Consent legal links (2.1) | 5 | 5 |
+| **Total production sources** | **142** | **142** |
 
-Audit command: `git ls-files src | wc -l` → 137 (2026-11-27). The 2026-11-22 total of 130 counted two rows of files removed in 2.0.0 (`ContactFormFileUploadHandlerInterface`, `admin/_legacy_layout.html.twig`), now removed; the total is the verified file count and every file under `src/` is named in this inventory.
+Audit command: `git ls-files src | wc -l` → 142 (2026-12-14, 2.1 adds the five consent sources; 137 on 2026-11-27). The 2026-11-22 total of 130 counted two rows of files removed in 2.0.0 (`ContactFormFileUploadHandlerInterface`, `admin/_legacy_layout.html.twig`), now removed; the total is the verified file count and every file under `src/` is named in this inventory.

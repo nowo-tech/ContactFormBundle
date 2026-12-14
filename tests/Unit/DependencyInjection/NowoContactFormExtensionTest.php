@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Nowo\ContactFormBundle\Tests\Unit\DependencyInjection;
 
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
+use Nowo\ContactFormBundle\Consent\ContactFormConsentRoutesCacheWarmer;
+use Nowo\ContactFormBundle\Consent\ContactFormLegalLinkResolver;
 use Nowo\ContactFormBundle\DependencyInjection\Compiler\ContactFormOptionalServicesPass;
 use Nowo\ContactFormBundle\DependencyInjection\NowoContactFormExtension;
 use Nowo\ContactFormBundle\DependencyInjection\TablePrefixListener;
@@ -404,6 +407,43 @@ final class NowoContactFormExtensionTest extends TestCase
             self::assertInstanceOf(IteratorArgument::class, $resettables);
             self::assertSame([NowoContactFormExtension::PRIVATE_ENTITY_MANAGER_SERVICE], array_map(strval(...), $resettables->getValues()));
         }
+    }
+
+    /**
+     * 2.1 (CF-LEGAL): consent options reach the resolver and the label renderer; the cache:warmup route check exists
+     * only when a route is configured.
+     */
+    public function testConsentWiring(): void
+    {
+        $container = new ContainerBuilder();
+        (new NowoContactFormExtension())->load([$this->baseConfig()], $container);
+
+        self::assertSame(['privacy_route' => null, 'terms_route' => null, 'route_locale_parameter' => '_locale', 'label_key' => null, 'label_domain' => 'messages'], $container->getParameter('nowo_contact_form.consent'));
+        self::assertFalse($container->hasDefinition(ContactFormConsentRoutesCacheWarmer::class));
+        $resolver = $container->getDefinition(ContactFormLegalLinkResolver::class);
+        self::assertNull($resolver->getArgument('$privacyRoute'));
+        self::assertNull($resolver->getArgument('$termsRoute'));
+        self::assertSame('_locale', $resolver->getArgument('$routeLocaleParameter'));
+        $router = $resolver->getArgument('$urlGenerator');
+        self::assertInstanceOf(Reference::class, $router);
+        self::assertSame('router', (string) $router);
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $router->getInvalidBehavior());
+        self::assertNull($container->getDefinition(ContactFormConsentLabelRenderer::class)->getArgument('$labelKey'));
+        self::assertSame('messages', $container->getDefinition(ContactFormConsentLabelRenderer::class)->getArgument('$labelDomain'));
+
+        $container = new ContainerBuilder();
+        (new NowoContactFormExtension())->load([$this->baseConfig() + ['consent' => [
+            'terms_route'            => 'legal_terms',
+            'route_locale_parameter' => 'lang',
+            'label_key'              => 'site.contact.consent_label',
+        ]]], $container);
+
+        self::assertSame('legal_terms', $container->getDefinition(ContactFormLegalLinkResolver::class)->getArgument('$termsRoute'));
+        self::assertSame('site.contact.consent_label', $container->getDefinition(ContactFormConsentLabelRenderer::class)->getArgument('$labelKey'));
+        $warmer = $container->getDefinition(ContactFormConsentRoutesCacheWarmer::class);
+        self::assertSame(['legal_terms'], $warmer->getArgument('$routes'));
+        self::assertSame('lang', $warmer->getArgument('$routeLocaleParameter'));
+        self::assertSame('router', (string) $warmer->getArgument('$router'));
     }
 
     /**

@@ -68,7 +68,14 @@ final class ContactFormRelatedEntityTest extends TestCase
             ->setDescription('Desc')
             ->setSuccessMessage('OK')
             ->setConsentLabel('Consent')
-            ->setPrivacyPolicyText('Policy');
+            ->setPrivacyPolicyText('Policy')
+            ->setPrivacyPolicyUrl('https://example.com/en/privacy')
+            ->setTermsUrl('https://example.com/en/terms');
+
+        self::assertSame('https://example.com/en/privacy', $translation->getPrivacyPolicyUrl());
+        self::assertSame('https://example.com/en/terms', $translation->getTermsUrl());
+        self::assertNull((new ContactFormTranslation())->getPrivacyPolicyUrl());
+        self::assertNull((new ContactFormTranslation())->getTermsUrl());
 
         $form->addTranslation($translation);
         self::assertSame($form, $translation->getForm());

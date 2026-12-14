@@ -92,4 +92,33 @@ final class ContactFormTranslationTypeTest extends TypeTestCase
         self::assertTrue($form->isSynchronized());
         self::assertSame('fr', $translation->getLocale());
     }
+
+    /**
+     * 2.1: per-locale legal URLs, http(s) only (no javascript: / data:), like the form-level URL.
+     */
+    public function testLegalUrlsAreStoredAndOnlyHttpIsAccepted(): void
+    {
+        $translation = (new ContactFormTranslation())->setLocale('es');
+        $form        = $this->factory->create(ContactFormTranslationType::class, $translation, ['hide_locale' => true]);
+
+        $form->submit([
+            'locale'           => 'es',
+            'title'            => 'Contacto',
+            'privacyPolicyUrl' => 'https://example.com/es/privacidad',
+            'termsUrl'         => 'https://example.com/es/terminos',
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertSame('https://example.com/es/privacidad', $translation->getPrivacyPolicyUrl());
+        self::assertSame('https://example.com/es/terminos', $translation->getTermsUrl());
+
+        foreach (['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'ftp://example.com/terms'] as $unsafe) {
+            $form = $this->factory->create(ContactFormTranslationType::class, (new ContactFormTranslation())->setLocale('es'), ['hide_locale' => true]);
+            $form->submit(['locale' => 'es', 'title' => 'Contacto', 'privacyPolicyUrl' => $unsafe, 'termsUrl' => $unsafe]);
+
+            self::assertFalse($form->isValid(), $unsafe);
+            self::assertCount(1, $form->get('privacyPolicyUrl')->getErrors(), $unsafe);
+            self::assertCount(1, $form->get('termsUrl')->getErrors(), $unsafe);
+        }
+    }
 }

@@ -2,6 +2,8 @@ nowo_contact_form:
   public:
     submit: Verzenden
     consent_default_label: Ik ga akkoord met de verwerking van mijn persoonsgegevens.
+    privacy_link_text: 'privacybeleid'
+    terms_link_text: 'gebruiksvoorwaarden'
     consent_required: U moet het toestemmingsvakje accepteren om het formulier te verzenden.
     field_required: 'Het veld "%field%" is verplicht.'
     phone_prefix: Landcode
@@ -74,6 +76,10 @@ nowo_contact_form:
           consent_label_help: 'Getoond wanneer "AVG-toestemmingsvakje vereisen" is ingeschakeld. Ondersteunt basis-HTML: <strong>, <em>, <a href="">, enz. Links worden automatisch gesaneerd.'
           privacy_policy_text: Linktekst privacybeleid
           privacy_policy_text_help: Optionele linktekst naast het toestemmingsvakje wanneer een privacybeleid-URL is geconfigureerd.
+          privacy_policy_url: 'URL privacybeleid (deze taal)'
+          privacy_policy_url_help: 'Optioneel. Link voor deze taal; gaat voor de URL van het formulier. Een privacyroute van de site (consent.privacy_route) gaat voor beide. Alleen http(s).'
+          terms_url: 'URL gebruiksvoorwaarden (deze taal)'
+          terms_url_help: 'Optioneel. Link naar de gebruiksvoorwaarden voor deze taal, gebruikt in de toestemmingszin van de site (consent.label_key) tenzij de site een route instelt. Alleen http(s).'
     field:
       index_title: Velden
       new_title: Nieuw veld

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\ContactFormBundle\Service;
 
+use Nowo\ContactFormBundle\Consent\ContactFormConsentLabelRenderer;
 use Nowo\ContactFormBundle\Entity\ContactForm;
 use Nowo\ContactFormBundle\Entity\ContactFormField;
 use Nowo\ContactFormBundle\Entity\ContactFormFieldTranslation;
@@ -103,6 +104,8 @@ final readonly class DynamicContactFormBuilder
         private int $textMaxLength = self::DEFAULT_TEXT_MAX_LENGTH,
         /** @var positive-int */
         private int $textareaMaxLength = self::DEFAULT_TEXTAREA_MAX_LENGTH,
+        /** 2.1: `consent.label_key` sentence with the legal links; null or disabled = the 2.0 label. */
+        private ?ContactFormConsentLabelRenderer $consentLabelRenderer = null,
     ) {
     }
 
@@ -126,17 +129,21 @@ final readonly class DynamicContactFormBuilder
         }
 
         if ($form->isRequireConsent()) {
-            $translation  = $form->getTranslationForLocale($locale);
-            $consentLabel = $translation->getConsentLabel() ?? $this->translator->trans(
-                'nowo_contact_form.public.consent_default_label',
-                [],
-                'NowoContactFormBundle',
-                $locale,
-            );
+            $translation = $form->getTranslationForLocale($locale);
+            // 2.1: consent.label_key wins; its HTML is built by the kit (escaped text + kit-built links), never sanitized
+            // operator markup, and must not be translated again by the form theme.
+            $keyLabel = $this->consentLabelRenderer?->render($form, $translation, $locale);
 
-            $builder->add('gdpr_consent', CheckboxType::class, $this->withProfileOptions('gdpr_consent', CheckboxType::class, [
-                'label'       => $this->richTextSanitizer->sanitize($consentLabel),
-                'label_html'  => true,
+            $labelOptions = $keyLabel !== null
+                ? ['label' => $keyLabel, 'label_html' => true, 'translation_domain' => false]
+                : ['label' => $this->richTextSanitizer->sanitize($translation->getConsentLabel() ?? $this->translator->trans(
+                    'nowo_contact_form.public.consent_default_label',
+                    [],
+                    'NowoContactFormBundle',
+                    $locale,
+                )), 'label_html' => true];
+
+            $builder->add('gdpr_consent', CheckboxType::class, $this->withProfileOptions('gdpr_consent', CheckboxType::class, $labelOptions + [
                 'mapped'      => false,
                 'required'    => false,
                 'help'        => false,

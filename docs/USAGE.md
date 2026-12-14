@@ -5,6 +5,7 @@
 - [Admin](#admin)
   - [Secure admin routes](#secure-admin-routes)
 - [Public form](#public-form)
+  - [Legal links in the consent (2.1)](#legal-links-in-the-consent-21)
 - [File uploads](#file-uploads)
 - [Custom notification (Slack, API, etc.)](#custom-notification-slack-api-etc)
 - [Mailer notifications](#mailer-notifications)
@@ -47,6 +48,46 @@ Deletes (forms, fields, submissions) go through the UiKit confirm dialog (POST +
 Visitors submit at `/{_locale}/contact/{slug}` (`/contact/{slug}` redirects there). The page renders on the UiKit guest
 layout (`web_ui.public_layout_template`, null = `nowo_ui_kit.layouts.guest`); the success message is a flash shown by
 the layout. Authenticated users are linked to the configured client entity when applicable.
+
+### Legal links in the consent (2.1)
+
+By default the consent checkbox shows the form's privacy link below it (one URL per form). For a site whose legal pages
+are per-locale routes, and a consent sentence with both the privacy policy and the terms of use:
+
+```yaml
+# config/packages/nowo_contact_form.yaml
+nowo_contact_form:
+    consent:
+        privacy_route: legal_privacy
+        terms_route: legal_terms
+        label_key: site.contact.consent_label
+```
+
+```yaml
+# translations/messages.en.yaml
+site:
+    contact:
+        consent_label: 'I agree to the processing of my data. I have read the %privacy_url% and the %terms_url%.'
+```
+
+`/es/contact/support` then renders `… He leído la <a href="/es/privacy" target="_blank" rel="noopener">política de
+privacidad</a> y los <a href="/es/terms" …>términos de uso</a>.` The sentence is plain text with placeholders: it is
+escaped, and only the kit-built links are markup (see [CONFIGURATION](CONFIGURATION.md#consent-legal-links-per-locale)
+for the precedence route > translation URL > form URL, the link texts and the failure modes).
+
+Without routes, an operator sets per-locale URLs in the admin (form edit page, translation tabs: "Privacy policy URL
+(this language)" and "Terms of use URL (this language)"); the form-level privacy URL stays the fallback.
+
+A host that embeds the form in its own page renders the kit partial, which carries the label and the separate link:
+
+```twig
+{{ include('@NowoContactFormBundle/public/_form_fields.html.twig', {
+    form: form, contactForm: contactForm, translation: translation,
+}, with_context: false) }}
+```
+
+The separate link comes from the Twig function `nowo_contact_form_privacy_link(contactForm, translation, locale = null)`
+(`{href, text}` or null; the locale defaults to the current request's).
 
 ## File uploads
 

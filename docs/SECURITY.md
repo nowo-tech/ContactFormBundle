@@ -122,6 +122,13 @@ it; the recipe no longer ships a second `access_control` file, which Symfony ref
   instructions and CDATA are dropped (1.6).
 - **Privacy policy URL**: `http(s)` only (validated in the admin since 1.6); a legacy `javascript:` / `data:` value is
   not rendered as a link.
+- **Consent legal links (2.1)**: the per-translation privacy and terms URLs are `http(s)` only, like the form URL. A
+  URL generated from `consent.privacy_route` / `terms_route` must be `http(s)` without whitespace, quotes, angle brackets
+  or backslashes, or a same-origin path; anything else (for example a router returning `javascript:`) throws instead of
+  being linked. The `consent.label_key` sentence is never trusted as HTML: its translation is escaped first, then each
+  placeholder is replaced (one pass) by a kit-built link with an attribute-escaped URL and escaped text, so markup in the
+  translation, the operator's link text or a stored URL stays text. The `consent.*` options are env-only (container
+  configuration), never stored settings.
 
 ### Field wizard state
 
