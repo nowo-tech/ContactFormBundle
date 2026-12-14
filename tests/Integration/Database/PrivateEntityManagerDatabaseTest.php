@@ -15,6 +15,7 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
+use Nowo\ContactFormBundle\Controller\ContactFormPublicController;
 use Nowo\ContactFormBundle\DependencyInjection\NowoContactFormExtension;
 use Nowo\ContactFormBundle\Entity\ContactForm;
 use Nowo\ContactFormBundle\Entity\ContactFormField;
@@ -73,7 +74,7 @@ final class PrivateEntityManagerDatabaseTest extends TestCase
 {
     private const SLUG = 'support';
 
-    private const PUBLIC_CONTROLLER = 'Nowo\\ContactFormBundle\\Controller\\ContactFormPublicController::show';
+    private const PUBLIC_CONTROLLER = ContactFormPublicController::class . '::show';
 
     /** @var array<string, mixed> */
     private array $params = [];

@@ -10,7 +10,10 @@ use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Nowo\ContactFormBundle\Controller\ContactFormAdminController;
 use Nowo\ContactFormBundle\Controller\ContactFormFieldAdminController;
+use Nowo\ContactFormBundle\Controller\ContactFormPublicController;
+use Nowo\ContactFormBundle\Controller\ContactSubmissionAdminController;
 use Nowo\ContactFormBundle\EventSubscriber\ContactFormConflictListener;
 use Nowo\TransactionContract\TransientStorageFailure;
 use Nowo\TransactionDoctrine\ConflictCode;
@@ -35,9 +38,9 @@ use Throwable;
 #[CoversClass(ContactFormConflictListener::class)]
 final class ContactFormConflictListenerTest extends TestCase
 {
-    private const ADMIN = 'Nowo\\ContactFormBundle\\Controller\\ContactFormAdminController::edit';
+    private const ADMIN = ContactFormAdminController::class . '::edit';
 
-    private const PUBLIC = 'Nowo\\ContactFormBundle\\Controller\\ContactFormPublicController::show';
+    private const PUBLIC = ContactFormPublicController::class . '::show';
 
     /**
      * @return iterable<string, array{0: Throwable}>
@@ -143,7 +146,7 @@ final class ContactFormConflictListenerTest extends TestCase
     {
         yield 'forms' => [self::ADMIN];
         yield 'fields (service id without method)' => [ContactFormFieldAdminController::class];
-        yield 'submissions' => ['Nowo\\ContactFormBundle\\Controller\\ContactSubmissionAdminController::delete'];
+        yield 'submissions' => [ContactSubmissionAdminController::class . '::delete'];
     }
 
     #[DataProvider('adminControllers')]

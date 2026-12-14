@@ -17,6 +17,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Nowo\ContactFormBundle\Command\CleanupExpiredSubmissionsCommand;
 use Nowo\ContactFormBundle\Concurrency\RowVersionGuard;
 use Nowo\ContactFormBundle\Concurrency\StaleVersionException;
+use Nowo\ContactFormBundle\Controller\ContactFormAdminController;
+use Nowo\ContactFormBundle\Controller\ContactFormPublicController;
 use Nowo\ContactFormBundle\Entity\ContactForm;
 use Nowo\ContactFormBundle\Entity\ContactFormField;
 use Nowo\ContactFormBundle\Entity\ContactFormTranslation;
@@ -86,9 +88,9 @@ final class ContactFormConcurrencyDatabaseTest extends TestCase
 {
     private const SLUG = 'support';
 
-    private const PUBLIC_CONTROLLER = 'Nowo\\ContactFormBundle\\Controller\\ContactFormPublicController::show';
+    private const PUBLIC_CONTROLLER = ContactFormPublicController::class . '::show';
 
-    private const ADMIN_CONTROLLER = 'Nowo\\ContactFormBundle\\Controller\\ContactFormAdminController::edit';
+    private const ADMIN_CONTROLLER = ContactFormAdminController::class . '::edit';
 
     /** @var list<EntityManagerInterface> */
     private array $managers = [];
