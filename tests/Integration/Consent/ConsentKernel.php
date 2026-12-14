@@ -51,7 +51,12 @@ final class ConsentKernel extends TestKernel
     {
         parent::configureContainer($container);
 
-        $container->loadFromExtension('framework', ['translator' => ['paths' => [__DIR__ . '/translations']]]);
+        // Strict requirements on every Symfony version (its default for non-debug kernels differs between 7.4 and 8.x):
+        // the fallback of a locale the route refuses is what the tests check.
+        $container->loadFromExtension('framework', [
+            'translator' => ['paths' => [__DIR__ . '/translations']],
+            'router'     => ['strict_requirements' => true],
+        ]);
     }
 
     protected function doctrineConfig(string $databasePath): array
