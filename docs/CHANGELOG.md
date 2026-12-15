@@ -69,6 +69,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `ContactFormConsentRoutesCacheWarmer` now also fails `cache:warmup` (same `ContactFormConsentConfigurationException`
+  as for an unknown route) when a consent route has a mandatory parameter other than the locale, for example
+  `/{_locale}/legal/{slug}`; before, it passed warmup and answered 500 when the consent was rendered (ZJX-L1).
+
 ## [2.1.0] - 2026-12-14
 
 ### Added

@@ -330,6 +330,10 @@ for the rest of the page; the route URL always uses the request locale.
   `ContactFormConsentConfigurationException` is thrown when the consent is rendered (the page answers 500), and
   `cache:warmup` (an optional cache warmer, part of every `cache:clear` / deploy warmup) fails first. The container build
   only checks the option formats (a route name, a parameter name), because routes are loaded after it.
+- **Mandatory parameters.** The warmup also fails for a route whose path or host has another variable without a default
+  (for example `/{_locale}/legal/{slug}`), since the kit cannot fill it and the page would answer 500. Give the variable a
+  default in the route, or use a route that takes only the locale. With `route_locale_parameter: null` the route may
+  have no mandatory variable at all.
 - **A route without the locale parameter in its path or host** fails `cache:warmup` (set `route_locale_parameter: null`
   for such routes). Without the warmup, the router adds the locale as a query string (`/privacy?_locale=es`).
 - **A locale the route's requirements refuse** (for example `_locale: es|en` and a `/fr/contact/...` request): no link

@@ -44,12 +44,35 @@ final class ContactFormConsentRoutesCacheWarmerTest extends TestCase
         (new ContactFormConsentRoutesCacheWarmer($this->router(), ['static_privacy'], '_locale'))->warmUp('/tmp');
     }
 
+    public function testRouteWithAnotherMandatoryParameterFailsTheWarmup(): void
+    {
+        $this->expectException(ContactFormConsentConfigurationException::class);
+        $this->expectExceptionMessage('route "legal_page" (/{_locale}/legal/{slug}) needs the parameter(s) "slug" without a default');
+
+        (new ContactFormConsentRoutesCacheWarmer($this->router(), ['legal_page'], '_locale'))->warmUp('/tmp');
+    }
+
+    public function testOtherParametersWithDefaultsPass(): void
+    {
+        self::assertSame([], (new ContactFormConsentRoutesCacheWarmer($this->router(), ['legal_default'], '_locale'))->warmUp('/tmp'));
+    }
+
+    public function testNullLocaleParameterStillRejectsAMandatoryParameter(): void
+    {
+        $this->expectException(ContactFormConsentConfigurationException::class);
+        $this->expectExceptionMessage('needs the parameter(s) "_locale"');
+
+        (new ContactFormConsentRoutesCacheWarmer($this->router(), ['legal_privacy'], null))->warmUp('/tmp');
+    }
+
     private function router(): RouterInterface
     {
         $collection = new RouteCollection();
         $collection->add('legal_privacy', new Route('/{_locale}/privacy'));
         $collection->add('legal_terms', new Route('/{_locale}/terms'));
         $collection->add('host_locale', new Route('/terms', host: '{_locale}.example.com'));
+        $collection->add('legal_page', new Route('/{_locale}/legal/{slug}'));
+        $collection->add('legal_default', new Route('/{_locale}/legal/{slug}', ['slug' => 'privacy']));
         $collection->add('static_privacy', new Route('/privacy'));
 
         $router = $this->createStub(RouterInterface::class);
