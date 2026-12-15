@@ -5,6 +5,7 @@ This document describes how to upgrade between versions of Contact Form Bundle.
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.1.1](#to-211)
 - [To 2.1.0](#to-210)
 - [To 2.0.3](#to-203)
 - [To 2.0.2](#to-202)
@@ -88,6 +89,14 @@ This document describes how to upgrade between versions of Contact Form Bundle.
   - [Optional integrations](#optional-integrations)
 
 ## Unreleased
+
+## To 2.1.1
+
+From **2.1.0**:
+
+```bash
+composer update nowo-tech/contact-form-bundle
+```
 
 ## To 2.1.0
 
