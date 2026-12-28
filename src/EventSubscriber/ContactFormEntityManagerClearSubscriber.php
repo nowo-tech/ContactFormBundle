@@ -564,6 +564,7 @@ final class ContactFormEntityManagerClearSubscriber implements EventSubscriberIn
             }
         }
         foreach ($popped as $started) {
+            // @igor-ignore - Unit-of-work stack popped at the main request boundary (no request data kept).
             unset($this->requests[$started]);
         }
         // @igor-ignore - Frames restored at the end of the enclosing request (no request data).
