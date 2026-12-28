@@ -89,6 +89,7 @@ final class UploadedContactFileData
 
         $values['path'] = $moved->getPathname();
         self::put($file, $values);
+        // @igor-ignore - WeakMap entry keyed by the per-request VO; the unit's own entry is released here (no request data kept).
         unset(self::$origins[$file]); // @phpstan-ignore frankenphp.worker.noMutableStaticProperty
 
         return $moved->getPathname();
