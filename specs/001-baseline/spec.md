@@ -121,7 +121,7 @@ Multilingual **dynamic contact forms**: admin CRUD for forms/fields with transla
 
 ## Success Criteria
 
-- **SC-001**: **137/137** files under `src/` mapped in [`code-inventory.md`](code-inventory.md) (audited 2026-11-27, 2.0.2).
+- **SC-001**: **142/142** files under `src/` mapped in [`code-inventory.md`](code-inventory.md) (audited 2026-12-14, 2.1).
 - **SC-002**: Config matches `docs/CONFIGURATION.md`.
 - **SC-003**: QA/CI green.
 
