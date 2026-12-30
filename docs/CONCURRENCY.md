@@ -8,6 +8,7 @@ residual risks.
 
 - [Rules the bundle follows](#rules-the-bundle-follows)
 - [Write paths](#write-paths)
+  - [Lost updates: the row version (1.12)](#lost-updates-the-row-version-112)
 - [Conflict answers and codes](#conflict-answers-and-codes)
 - [What is not a conflict](#what-is-not-a-conflict)
 - [Host options](#host-options)
