@@ -98,7 +98,6 @@ make release-check
 - [Installation](docs/INSTALLATION.md)
 - [Configuration](docs/CONFIGURATION.md)
 - [Usage](docs/USAGE.md)
-- [Architecture](docs/ARCHITECTURE.md) — ports, SPI, events, standard Symfony and DDD hosts (REQ-ARCH-001)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](docs/CHANGELOG.md)
@@ -111,6 +110,7 @@ make release-check
 
 ### Additional documentation
 
+- [Architecture](docs/ARCHITECTURE.md) — ports, SPI, events, standard Symfony and DDD hosts (REQ-ARCH-001)
 - [GitHub Actions CI requirements](docs/GITHUB_CI.md)
 - [PSR evaluation (REQ-CS-007)](docs/PSR.md)
 - [Coverage policy](docs/COVERAGE.md)

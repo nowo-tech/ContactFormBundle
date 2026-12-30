@@ -66,6 +66,10 @@ Extension alias: `nowo_contact_form`.
 - [Notifications without symfony/mailer](#notifications-without-symfonymailer)
 - [Supported locales](#supported-locales)
 - [Consent legal links per locale](#consent-legal-links-per-locale)
+  - [Precedence](#precedence)
+  - [Rules](#rules)
+  - [The consent sentence (`label_key`)](#the-consent-sentence-label_key)
+  - [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
 
 ## Doctrine table prefix
 
