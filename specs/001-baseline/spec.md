@@ -5,7 +5,8 @@
 
 **Package**: `nowo-tech/contact-form-bundle`  
 **Configuration root**: `nowo_contact_form`  
-**Code inventory**: [`code-inventory.md`](code-inventory.md)
+**Code inventory**: [`code-inventory.md`](code-inventory.md)  
+**Integrator specification**: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.md) (integrator docs: [installation](../../docs/INSTALLATION.md), [configuration](../../docs/CONFIGURATION.md), [usage](../../docs/USAGE.md))
 
 ---
 
@@ -117,6 +118,14 @@ Multilingual **dynamic contact forms**: admin CRUD for forms/fields with transla
 - **FR-CONC-002**: Admin edits carry the row version (REQ-RUNTIME-003 rule 4): `RowVersionField` is the hidden base token of the edit form, `VersionedRowInterface` marks the entity, `RowVersionGuard` compare-and-swaps the version column and `StaleVersionException` reports a page that is no longer current; `ContactFormWrites` guards the bundle's writes through its private entity manager (2.0).
 - **FR-PEM-001**: `ContactFormPrivateEntityManagerPass` creates the bundle's private entity manager once the application's Doctrine managers are known (REQ-ARCH-001 rule 6, 2.0).
 - **FR-ARCH-001**: `ContactFormRemovedPortsPass` fails the container build on every trace of the upload port removed in 2.0 (`ContactFormFileUploadHandlerInterface`, deprecated since 1.8).
+---
+
+## Assumptions
+
+- The host application uses Doctrine ORM, creates the bundle tables and registers UiKitBundle and FormKitBundle.
+- The host application protects the admin routes with its own authentication.
+- Outgoing mail, rate limiting and file storage depend on what the host application configures.
+
 ---
 
 ## Success Criteria
